@@ -23,7 +23,7 @@ jobs:
           const js=fs.readFileSync('app.js','utf8');
           const html=fs.readFileSync('index.html','utf8');
           const ids=[...js.matchAll(/\\$\\(['"]([^'"]+)['"]\\)/g)].map(m=>m[1]);
-          const missing=[...new Set(ids)].filter(id=>!new RegExp('\\\\bid=["\\']'+id+'["\\']').test(html));
+          const missing=[...new Set(ids)].filter(id=>!html.includes('id="'+id+'"')&&!html.includes("id='"+id+"'"));
           if(missing.length){console.error('Missing HTML ids:',missing.join(', '));process.exit(1)}
           console.log('All '+new Set(ids).size+' static DOM id references exist.');
           NODE
