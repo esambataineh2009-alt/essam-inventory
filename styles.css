@@ -191,3 +191,11 @@ body.pos-mode #pos .pos-bottom-actions #clearCart{background:linear-gradient(180
 body.pos-mode #pos .pos-bottom-actions #printSaleNow{background:linear-gradient(180deg,#12385f,#061a35)!important;color:#fff!important;border:1px solid #315780!important;}
 body.pos-mode #pos .pos-bottom-actions #saveSaleNoPrint{background:linear-gradient(180deg,#12385f,#061a35)!important;color:#fff!important;border:1px solid #315780!important;}
 body.pos-mode #pos .pos-bottom-actions #completeSale{background:linear-gradient(180deg,#ffb21a,#ff8500)!important;color:#10243c!important;border:1px solid #e99500!important;}
+
+/* Invoice rows aligned as a POS table, deep navy + light blue + orange */
+body.pos-mode #pos .pos-cart-table-head{grid-template-columns:minmax(130px,1fr) minmax(220px,290px) 100px 96px!important;direction:rtl!important;align-items:center!important;}
+body.pos-mode #pos #cartItems .pos-cart-edit{grid-template-columns:minmax(130px,1fr) minmax(220px,290px) 100px 96px!important;direction:rtl!important;align-items:center!important;background:#e0ebf8!important;border:1px solid #a7c1de!important;border-radius:5px!important;min-height:54px!important;}
+body.pos-mode #pos #cartItems .pos-line-total{grid-column:3!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#f7fbff!important;border:1px solid #9bb5d0!important;border-radius:5px!important;padding:7px!important;font-weight:950!important;color:#10243c!important;white-space:nowrap!important;}
+body.pos-mode #pos #cartItems .pos-item-actions{grid-column:4!important;grid-row:1!important;}
+body.pos-mode #pos .pos-bottom-actions{flex-wrap:wrap!important;}
+@media(max-width:900px){body.pos-mode #pos .pos-cart-table-head{display:none!important}body.pos-mode #pos #cartItems .pos-cart-edit{grid-template-columns:minmax(0,1fr) 90px!important;grid-template-rows:auto auto auto!important;gap:7px!important}body.pos-mode #pos #cartItems .pos-item-name{grid-column:1 / -1!important;grid-row:1!important}body.pos-mode #pos #cartItems .pos-edit-fields{grid-column:1!important;grid-row:2!important}body.pos-mode #pos #cartItems .pos-line-total{grid-column:1!important;grid-row:3!important}body.pos-mode #pos #cartItems .pos-item-actions{grid-column:2!important;grid-row:2 / 4!important;flex-wrap:wrap!important}}
