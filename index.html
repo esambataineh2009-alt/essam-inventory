@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1b33"><title>نظام إدارة المخزون والمبيعات</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><div><span class="mark">م</span><div><h1>إدارة المخزون والمبيعات</h1><small>لوحة التحكم</small></div></div><button id="exportBtn" class="outline">تصدير المنتجات CSV</button></header>
+<nav class="nav"><button class="active" data-view="dashboard">الرئيسية</button><button data-view="products">المنتجات</button><button data-view="sales">المبيعات</button><button data-view="import">استيراد البيانات</button></nav>
+<main>
+<section id="dashboard" class="view active"><div class="welcome"><div><h2>أهلاً بك 👋</h2><p>تابع حركة المخزون والمبيعات من مكان واحد.</p></div><button class="primary" data-go="products">＋ إضافة منتج</button></div>
+<div class="stats"><article><small>عدد المنتجات</small><strong id="statProducts">0</strong></article><article><small>إجمالي وحدات المخزون</small><strong id="statUnits">0</strong></article><article><small>قيمة المخزون (تكلفة)</small><strong id="statValue">0.00 د.أ</strong></article><article class="warn"><small>منتجات منخفضة المخزون</small><strong id="statLow">0</strong></article></div>
+<div class="panel"><h3>المنتجات منخفضة المخزون</h3><div id="lowList" class="table-wrap"></div></div>
+</section>
+<section id="products" class="view"><div class="heading"><div><h2>المنتجات</h2><p>إدارة الأصناف والكميات والأسعار.</p></div><button class="primary" id="showProductForm">＋ منتج جديد</button></div>
+<form id="productForm" class="panel form-grid hidden"><h3 id="formTitle">إضافة منتج</h3><input type="hidden" id="productId">
+<label>اسم المنتج<input id="pName" required placeholder="اسم الصنف"></label><label>رمز المنتج / باركود<input id="pCode" placeholder="SKU أو باركود"></label><label>سعر التكلفة (د.أ)<input id="pCost" type="number" min="0" step=".01" value="0" required></label><label>سعر البيع (د.أ)<input id="pPrice" type="number" min="0" step=".01" value="0" required></label><label>الكمية<input id="pQty" type="number" min="0" step="1" value="0" required></label><label>حد التنبيه<input id="pMin" type="number" min="0" step="1" value="5" required></label><div class="actions"><button class="primary" type="submit">حفظ المنتج</button><button type="button" id="cancelProduct" class="outline">إلغاء</button></div></form>
+<div class="panel"><div class="toolbar"><input id="searchProducts" placeholder="ابحث باسم المنتج أو الرمز…"><span id="productCount"></span></div><div id="productsTable" class="table-wrap"></div></div></section>
+<section id="sales" class="view"><div class="heading"><div><h2>تسجيل عملية بيع</h2><p>يتم خصم الكمية من المخزون تلقائيًا.</p></div></div><form id="saleForm" class="panel form-grid"><label>المنتج<select id="saleProduct" required></select></label><label>الكمية<input id="saleQty" type="number" min="1" value="1" required></label><label>سعر الوحدة (د.أ)<input id="salePrice" type="number" min="0" step=".01" required></label><label>اسم العميل (اختياري)<input id="saleCustomer" placeholder="اسم العميل"></label><div class="actions"><button class="primary" type="submit">تأكيد البيع</button></div></form><div class="panel"><h3>سجل المبيعات</h3><div id="salesTable" class="table-wrap"></div></div></section>
+<section id="import" class="view"><div class="heading"><div><h2>استيراد البيانات</h2><p>استيراد ملف CSV للمنتجات. الأعمدة المتوقعة: name, code, cost, price, qty, min</p></div></div><div class="panel"><input id="csvFile" type="file" accept=".csv,text/csv"><p class="muted">سيتم إدراج المنتجات في المخزون. المنتجات ذات الرمز نفسه سيتم تحديثها.</p><button id="importBtn" class="primary">استيراد الملف</button><p id="importMessage"></p><button id="sampleBtn" class="outline">تنزيل قالب CSV</button></div></section>
+</main><footer>نظام إدارة المخزون والمبيعات · نسخة أولية محلية</footer><script src="app.js"></script>
+</body></html>
