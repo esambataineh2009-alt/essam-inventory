@@ -5,7 +5,7 @@ on:
   pull_request:
     branches: [main]
 jobs:
-  syntax:
+  syntax-and-smoke:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,4 +15,22 @@ jobs:
       - name: Check JavaScript syntax
         run: node --check app.js
       - name: Verify required app files
-        run: test -f index.html && test -f styles.css && test -f manifest.json && test -f sw.js
+        run: test -f index.html && test -f styles.css && test -f manifest.json && test -f sw.js && test -f supabase-config.js
+      - name: Check app referenced HTML IDs
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const js=fs.readFileSync('app.js','utf8');
+          const html=fs.readFileSync('index.html','utf8');
+          const ids=[...js.matchAll(/\\$\\(['"]([^'"]+)['"]\\)/g)].map(m=>m[1]);
+          const missing=[...new Set(ids)].filter(id=>!new RegExp('\\\\bid=["\\']'+id+'["\\']').test(html));
+          if(missing.length){console.error('Missing HTML ids:',missing.join(', '));process.exit(1)}
+          console.log('All '+new Set(ids).size+' static DOM id references exist.');
+          NODE
+      - name: Check core features are present
+        run: |
+          grep -q 'importProducts' app.js
+          grep -q 'completeSale' app.js
+          grep -q 'inventoryCloudLoad' app.js
+          grep -q 'toggleApp' app.js
+          grep -q 'organization_data' app.js
