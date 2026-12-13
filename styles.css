@@ -91,3 +91,23 @@ body.pos-mode #pos #cartItems .pos-edit-fields input{width:88px!important;min-wi
 body.pos-mode #pos #cartItems .pos-item-actions{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;width:100%!important;}
 body.pos-mode #pos #cartItems .pos-item-actions button{width:30px!important;height:30px!important;min-width:30px!important;padding:0!important;border-radius:6px!important;font-size:16px!important;}
 @media(max-width:600px){body.pos-mode #pos #cartItems .pos-cart-edit{padding:9px 7px!important;gap:7px!important}body.pos-mode #pos #cartItems .pos-edit-fields{gap:7px 10px!important}body.pos-mode #pos #cartItems .pos-edit-fields input{width:76px!important;min-width:76px!important;max-width:76px!important;flex-basis:76px!important}body.pos-mode #pos #cartItems .pos-item-actions{justify-content:flex-start!important}}
+
+/* POS palette inspired by the requested navy / ice-blue / orange design */
+body.pos-mode #pos .pos-invoice-panel{background:linear-gradient(180deg,#eaf2fb,#dce8f5)!important;border:1px solid #8aa9c9!important;color:#10243c!important;box-shadow:0 5px 18px #00152a35!important;}
+body.pos-mode #pos .pos-invoice-panel label{color:#102b4a!important;font-weight:850!important;}
+body.pos-mode #pos .pos-customer-grid,body.pos-mode #pos .pos-barcode-row{background:#edf4fc!important;border:1px solid #b6cce2!important;border-radius:9px!important;padding:10px!important;}
+body.pos-mode #pos .pos-cart-title{background:linear-gradient(90deg,#041a35,#0b315b)!important;color:#f5f9ff!important;border-radius:7px!important;padding:10px 12px!important;border:1px solid #254c77!important;}
+body.pos-mode #pos #cartItems .pos-cart-edit{background:linear-gradient(180deg,#edf4fc,#dce8f5)!important;border:1px solid #b7cce1!important;border-radius:7px!important;margin:5px 0!important;padding:10px 12px!important;box-shadow:inset 0 1px 0 #fff!important;}
+body.pos-mode #pos #cartItems .pos-item-name{color:#0a2545!important;font-size:14px!important;font-weight:900!important;}
+body.pos-mode #pos #cartItems .pos-edit-fields label{color:#173b60!important;font-weight:850!important;}
+body.pos-mode #pos #cartItems .pos-edit-fields input{background:#f8fbff!important;color:#0a2545!important;border:1px solid #91abc8!important;border-radius:5px!important;font-weight:900!important;}
+body.pos-mode #pos #cartItems .pos-item-actions button{background:#092849!important;color:#fff!important;border:1px solid #345e89!important;border-radius:5px!important;}
+body.pos-mode #pos .pos-total-box,body.pos-mode #pos .pos-payment-box{background:#edf4fc!important;border:1px solid #b5cbe1!important;border-radius:9px!important;padding:10px!important;color:#10243c!important;}
+body.pos-mode #pos .pos-total-line{color:#173b60!important;border-bottom:1px solid #d0deed!important;padding:8px 2px!important;}
+body.pos-mode #pos .pos-total-line b,body.pos-mode #pos #remaining{color:#10243c!important;font-weight:900!important;}
+body.pos-mode #pos .pos-total-grand{display:flex!important;justify-content:space-between!important;align-items:center!important;background:linear-gradient(90deg,#ff8b00,#ffb21a)!important;color:#10243c!important;border:1px solid #e98a00!important;border-radius:7px!important;padding:12px!important;font-weight:950!important;}
+body.pos-mode #pos .pos-total-grand b{color:#10243c!important;font-size:20px!important;font-weight:950!important;}
+body.pos-mode #pos .pos-payment-box input,body.pos-mode #pos .pos-payment-box select{background:#f8fbff!important;color:#10243c!important;border:1px solid #9bb4cf!important;}
+body.pos-mode #pos .pos-bottom-actions .outline{background:linear-gradient(180deg,#12385f,#061d39)!important;border:1px solid #2e5b89!important;color:#f5f9ff!important;}
+body.pos-mode #pos .pos-bottom-actions .gold,body.pos-mode #pos #completeSale{background:linear-gradient(180deg,#ffb31b,#ff8500)!important;border:1px solid #f59a00!important;color:#10243c!important;}
+body.pos-mode #pos .pos-bottom-actions .danger{background:linear-gradient(180deg,#c52c3f,#991b2c)!important;color:#fff!important;}
