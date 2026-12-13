@@ -29,3 +29,12 @@
 /* POS cart editable quantity and unit price controls */
 .pos-cart-edit .pos-edit-fields{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}.pos-cart-edit .pos-edit-fields label{display:flex;align-items:center;gap:4px;font-size:11px;color:#d9e9fa}.pos-cart-edit .pos-edit-fields input{width:76px!important;max-width:100%;padding:5px 6px!important;border:1px solid #7898bd!important;border-radius:6px!important;background:#f4f8ff!important;color:#102b4b!important;font-weight:700;text-align:center;direction:ltr}.pos-cart-edit .pos-edit-fields input:focus{outline:2px solid #ffbd19}
 @media(max-width:480px){.pos-cart-edit .pos-edit-fields{gap:4px}.pos-cart-edit .pos-edit-fields input{width:70px!important;font-size:12px!important}}
+
+/* v14: ensure POS quantity and unit price editors are visible on mobile */
+body.pos-mode #pos #cartItems .pos-cart-edit{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important;padding:10px 5px!important}
+body.pos-mode #pos #cartItems .pos-cart-edit>span:first-child{display:block!important;flex:1 1 100%!important;min-width:0!important;color:#17365a!important;font-weight:800!important}
+body.pos-mode #pos #cartItems .pos-cart-edit .pos-edit-fields{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:wrap!important;gap:8px!important;margin-top:8px!important}
+body.pos-mode #pos #cartItems .pos-cart-edit .pos-edit-fields label{display:inline-flex!important;flex-direction:row!important;align-items:center!important;gap:5px!important;color:#17365a!important;font-size:12px!important;font-weight:800!important;white-space:nowrap!important}
+body.pos-mode #pos #cartItems .pos-cart-edit .pos-edit-fields input{display:inline-block!important;flex:0 0 82px!important;width:82px!important;max-width:82px!important;min-width:82px!important;height:34px!important;padding:5px!important;background:#f1f7ff!important;color:#102744!important;border:1px solid #7d9fca!important;border-radius:7px!important;font-size:14px!important;font-weight:900!important;text-align:center!important;direction:ltr!important}
+body.pos-mode #pos #cartItems .pos-cart-edit>span:last-child{display:flex!important;gap:5px!important;align-items:center!important}
+@media(max-width:480px){body.pos-mode #pos #cartItems .pos-cart-edit .pos-edit-fields input{flex-basis:76px!important;width:76px!important;max-width:76px!important;min-width:76px!important}}
