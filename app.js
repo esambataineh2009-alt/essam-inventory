@@ -148,5 +148,7 @@ $('newQuoteVisual').onclick=openQuote;$('quoteClose').onclick=()=>quoteModal.sty
 $('quoteAddProduct').onclick=()=>{const id=$('quoteProduct').value,p=db.products.find(x=>x.id===id);if(!p){toast('اختر منتجًا أولًا');return}const found=quoteCart.find(x=>x.productId===id);if(found)found.qty+=1;else quoteCart.push({productId:p.id,name:p.name,qty:1,price:posPrice(p)});renderQuoteItems()};
 $('quotePrint').onclick=()=>printQuote(false);$('quoteSavePdf').onclick=()=>printQuote(true);
 
+function repairCreditCustomers(){let changed=false;for(const sale of db.sales){if(sale.payment!=='آجل')continue;const name=String(sale.customer||'').trim();if(!name||name==='زبون نقدي')continue;let customer=sale.customerId?db.customers.find(c=>c.id===sale.customerId):null;if(!customer)customer=db.customers.find(c=>String(c.name||'').trim().toLowerCase()===name.toLowerCase());if(!customer){customer={id:uid(),name,phone:'',balance:0};db.customers.push(customer);changed=true}if(!sale.customerId){sale.customerId=customer.id;customer.balance=(Number(customer.balance)||0)+Math.max(0,(Number(sale.total)||0)-(Number(sale.paid)||0));changed=true}else if(sale.customerId!==customer.id){sale.customerId=customer.id;changed=true}}if(changed){try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}if(window.inventoryCloudSave)window.inventoryCloudSave()}}
+repairCreditCustomers();
 renderAll();
 })();
