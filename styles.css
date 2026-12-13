@@ -111,3 +111,20 @@ body.pos-mode #pos .pos-payment-box input,body.pos-mode #pos .pos-payment-box se
 body.pos-mode #pos .pos-bottom-actions .outline{background:linear-gradient(180deg,#12385f,#061d39)!important;border:1px solid #2e5b89!important;color:#f5f9ff!important;}
 body.pos-mode #pos .pos-bottom-actions .gold,body.pos-mode #pos #completeSale{background:linear-gradient(180deg,#ffb31b,#ff8500)!important;border:1px solid #f59a00!important;color:#10243c!important;}
 body.pos-mode #pos .pos-bottom-actions .danger{background:linear-gradient(180deg,#c52c3f,#991b2c)!important;color:#fff!important;}
+
+/* POS invoice color override direct selectors */
+#pos .cart-panel.pos-invoice-panel{background:#e7f0fa!important;color:#10243c!important;border:2px solid #8caecc!important;border-radius:12px!important;}
+#pos .cart-panel.pos-invoice-panel .pos-customer-grid,#pos .cart-panel.pos-invoice-panel .pos-barcode-row{background:#d8e8f8!important;border:1px solid #8eafd0!important;}
+#pos .cart-panel.pos-invoice-panel .pos-cart-title{background:#061a35!important;color:#f6faff!important;border:1px solid #315780!important;}
+#pos .cart-panel.pos-invoice-panel #cartItems{background:#eaf2fb!important;border:1px solid #9cb7d2!important;padding:8px!important;}
+#pos .cart-panel.pos-invoice-panel #cartItems .cart-line{background:#dce9f7!important;color:#10243c!important;border:1px solid #abc4df!important;border-radius:8px!important;margin:7px 0!important;padding:12px!important;}
+#pos .cart-panel.pos-invoice-panel #cartItems .pos-item-name{color:#092747!important;font-weight:900!important;}
+#pos .cart-panel.pos-invoice-panel #cartItems .pos-edit-fields label{color:#173b60!important;}
+#pos .cart-panel.pos-invoice-panel #cartItems .pos-edit-fields input{background:#f8fbff!important;color:#10243c!important;border:1px solid #8eaac8!important;}
+#pos .cart-panel.pos-invoice-panel #cartItems .pos-item-actions button{background:#092849!important;color:#fff!important;border:1px solid #315c89!important;}
+#pos .cart-panel.pos-invoice-panel .pos-total-box,#pos .cart-panel.pos-invoice-panel .pos-payment-box{background:#eaf2fb!important;border:1px solid #9db9d5!important;color:#10243c!important;}
+#pos .cart-panel.pos-invoice-panel .pos-total-line{color:#183b60!important;border-color:#c5d8eb!important;}
+#pos .cart-panel.pos-invoice-panel .pos-total-line b{color:#10243c!important;}
+#pos .cart-panel.pos-invoice-panel .pos-total-grand{background:linear-gradient(90deg,#ff8a00,#ffb21b)!important;color:#10243c!important;border:1px solid #e98b00!important;}
+#pos .cart-panel.pos-invoice-panel .pos-total-grand b{color:#10243c!important;}
+#pos .cart-panel.pos-invoice-panel .pos-payment-box input,#pos .cart-panel.pos-invoice-panel .pos-payment-box select{background:#f8fbff!important;color:#10243c!important;border:1px solid #92aecb!important;}
