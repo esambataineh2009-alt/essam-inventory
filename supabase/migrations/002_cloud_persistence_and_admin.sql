@@ -15,7 +15,7 @@ create table if not exists public.organization_data (
   updated_at timestamptz not null default now()
 );
 
-alter table public.organization_settings enable row level security;
+alter table public.organization_settings add column if not exists enabled boolean not null default true;\nalter table public.organization_settings enable row level security;
 alter table public.organization_data enable row level security;
 
 drop policy if exists organization_settings_select_member on public.organization_settings;
