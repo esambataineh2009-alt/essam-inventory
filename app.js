@@ -84,7 +84,8 @@ let importRows=[];function parseCSV(text){const lines=text.replace(/^\\uFEFF/,''
 if($('toggleApp'))$('toggleApp').onclick=async()=>{if(window.inventoryRole&&!['owner','admin'].includes(window.inventoryRole)){toast('هذه الصلاحية للمالك أو مدير المتجر فقط');return}db.settings.appEnabled=db.settings.appEnabled===false;save();toast(db.settings.appEnabled?'تم تشغيل التطبيق':'تم إيقاف التطبيق');const client=window.inventorySupabase,org=window.inventoryOrgId;if(client&&org){const {error}=await client.from('organization_settings').upsert({organization_id:org,store_name:db.settings.storeName||'متجري',currency:db.settings.currency||'د.أ',default_min_quantity:db.settings.defaultMin||5,enabled:db.settings.appEnabled},{onConflict:'organization_id'});if(error)toast('تم حفظ الحالة محليًا لكن تعذر تحديث السحابة: '+error.message)}};if($('adminBackup'))$('adminBackup').onclick=()=>download('inventory-admin-backup.json',JSON.stringify(db,null,2),'application/json');if($('adminGoSettings'))$('adminGoSettings').onclick=()=>openPage('settings');
 // Global administrator console, protected by Supabase SECURITY DEFINER RPCs.
 (async function globalAdminConsole(){
- const email=(window.inventoryUser?.email||'').toLowerCase();
+ const adminClient=window.inventorySupabase;let adminSession=null;if(adminClient){const {data}=await adminClient.auth.getSession();adminSession=data?.session;}
+ const email=(adminSession?.user?.email||window.inventoryUser?.email||'').toLowerCase();
  const isGA=email==='esambataineh2002@gmail.com'||window.inventoryRole==='global-admin';
  const nav=document.querySelector('#nav [data-page="admin"]');
  if(nav)nav.hidden=!isGA;
