@@ -115,5 +115,38 @@ if($('toggleApp'))$('toggleApp').onclick=async()=>{if(window.inventoryRole&&!['o
  $('globalActivationForm').onsubmit=async e=>{e.preventDefault();try{const code=await rpc('global_admin_create_activation',{p_customer_name:$('globalCustomerName').value.trim(),p_duration_days:Number($('globalDuration').value),p_device:$('globalDevice').value});$('globalNewCode').textContent='مفتاحك الجديد: '+code.code;await refresh()}catch(err){alert(err.message)}};
  await refresh();
 })();
+
+/* Quotation workflow: separate transient cart; never commits sales or touches stock quantities. */
+let quoteCart=[];
+const quoteModal=$('quoteModal');
+function renderQuoteItems(){
+ const rows=quoteCart.map((it,i)=>'<tr><td style="padding:8px;border:1px solid #c8d7e6">'+(i+1)+'</td><td style="padding:8px;border:1px solid #c8d7e6;min-width:220px"><input type="text" maxlength="180" value="'+esc(it.name)+'" data-qname="'+i+'" style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #9db5ce;border-radius:6px"></td><td style="padding:8px;border:1px solid #c8d7e6"><input type="number" min="0.01" step="0.01" value="'+it.qty+'" data-qqty="'+i+'" style="width:90px;box-sizing:border-box;padding:8px;border:1px solid #9db5ce;border-radius:6px"></td><td style="padding:8px;border:1px solid #c8d7e6"><input type="number" min="0" step="0.01" value="'+Number(it.price).toFixed(2)+'" data-qprice="'+i+'" style="width:100px;box-sizing:border-box;padding:8px;border:1px solid #9db5ce;border-radius:6px"></td><td style="padding:8px;border:1px solid #c8d7e6;font-weight:bold;white-space:nowrap">'+money(it.qty*it.price)+'</td><td style="padding:8px;border:1px solid #c8d7e6"><button type="button" class="danger" data-qremove="'+i+'">حذف</button></td></tr>').join('');
+ $('quoteItems').innerHTML=quoteCart.length?'<table style="width:100%;min-width:680px;border-collapse:collapse;background:white;color:#10243c"><thead><tr style="background:#0a2c50;color:white"><th style="padding:9px">#</th><th style="padding:9px">اسم المنتج (قابل للتعديل)</th><th style="padding:9px">الكمية</th><th style="padding:9px">سعر الوحدة</th><th style="padding:9px">الإجمالي</th><th style="padding:9px">إجراء</th></tr></thead><tbody>'+rows+'</tbody></table>':'<div class="empty">أضف منتجات لعرض السعر.</div>';
+ $('quoteTotal').textContent=money(quoteCart.reduce((sum,it)=>sum+it.qty*it.price,0));
+ document.querySelectorAll('[data-qname]').forEach(el=>el.onchange=()=>{quoteCart[Number(el.dataset.qname)].name=el.value.trim()||'منتج';renderQuoteItems()});
+ document.querySelectorAll('[data-qqty]').forEach(el=>el.onchange=()=>{const v=Number(el.value),i=Number(el.dataset.qqty);if(!Number.isFinite(v)||v<=0){toast('أدخل كمية صحيحة أكبر من صفر');renderQuoteItems();return}quoteCart[i].qty=v;renderQuoteItems()});
+ document.querySelectorAll('[data-qprice]').forEach(el=>el.onchange=()=>{const v=Number(el.value),i=Number(el.dataset.qprice);if(!Number.isFinite(v)||v<0){toast('أدخل سعرًا صحيحًا');renderQuoteItems();return}quoteCart[i].price=v;renderQuoteItems()});
+ document.querySelectorAll('[data-qremove]').forEach(el=>el.onclick=()=>{quoteCart.splice(Number(el.dataset.qremove),1);renderQuoteItems()});
+}
+function openQuote(){
+ quoteCart=[];$('quoteCustomer').value='';$('quoteDate').value=today();
+ $('quoteProduct').innerHTML='<option value="">اختر منتجًا</option>'+db.products.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.name)+' — '+money(posPrice(p))+'</option>').join('');
+ quoteModal.style.display='block';renderQuoteItems();
+}
+function printQuote(savePdf){
+ if(!quoteCart.length){toast('أضف منتجات إلى عرض السعر أولًا');return}
+ const total=quoteCart.reduce((sum,it)=>sum+it.qty*it.price,0);
+ let seq=Number(localStorage.getItem('essam_quote_sequence')||0)+1;localStorage.setItem('essam_quote_sequence',String(seq));
+ const quoteNo='QS-'+String(seq).padStart(5,'0'),customer=$('quoteCustomer').value.trim()||'—',date=$('quoteDate').value||today(),store=esc(db.settings.storeName||'المحل');
+ const thermal=$('quotePrintFormat').value==='thermal';
+ const w=window.open('','_blank');if(!w){toast('اسمح بالنوافذ المنبثقة للطباعة');return}
+ const tableRows=quoteCart.map((it,i)=>'<tr><td>'+String(i+1).padStart(2,'0')+'</td><td>'+esc(it.name)+'</td><td>'+it.qty+'</td><td>'+money(it.price)+'</td><td>'+money(it.qty*it.price)+'</td></tr>').join('');
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>عرض سعر '+quoteNo+'</title><style>*{box-sizing:border-box}body{font-family:Tahoma,Arial,sans-serif;margin:0;padding:18px;color:#10243c;background:#fff;font-size:13px}.paper{width:'+(thermal?'80mm':'210mm')+';max-width:100%;margin:0 auto;padding:'+(thermal?'3mm':'12mm')+';border:1px solid #d4dfeb}.head{background:#082b50;color:white;padding:16px;text-align:center}.head h2{margin:0 0 8px;color:white}.head h1{margin:8px 0;color:#ffbd2e;font-size:22px}.meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:14px 0}.notice{text-align:center;font-weight:bold;color:#a05a00;background:#fff4d7;padding:8px;margin:10px 0}table{width:100%;border-collapse:collapse;table-layout:auto}th,td{border:1px solid #cbd7e4;padding:'+(thermal?'5px':'9px')+';text-align:right;overflow-wrap:anywhere}th{background:#eaf2fb;color:#0a315b}.total{text-align:left;font-size:18px;font-weight:bold;background:#f1f6fc;padding:12px;margin-top:12px}.foot{text-align:center;margin-top:18px;border-top:1px dashed #bccbda;padding-top:12px}@page{size:'+(thermal?'80mm auto':'A4')+';margin:'+(thermal?'2mm':'8mm')+'}@media print{body{padding:0}.paper{width:100%;max-width:none;border:0;margin:0;padding:0}.head{-webkit-print-color-adjust:exact;print-color-adjust:exact}th{-webkit-print-color-adjust:exact;print-color-adjust:exact}} </style></head><body><div class="paper"><header class="head"><h2>'+store+'</h2><h1>عرض سعر</h1><div>رقم عرض السعر: '+quoteNo+'</div></header><div class="notice">عرض سعر فقط — غير معتمد كفاتورة بيع — لا يخصم من المخزون</div><div class="meta"><span><b>الزبون:</b> '+esc(customer)+'</span><span><b>التاريخ:</b> '+esc(date)+'</span></div><table><thead><tr><th>#</th><th>المنتج</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>'+tableRows+'</tbody></table><div class="total">الإجمالي: '+money(total)+'</div><div class="foot">شكرًا لثقتكم</div></div><script>window.onload=()=>setTimeout(()=>window.print(),350);</script></body></html>');
+ w.document.close();if(savePdf)toast('من نافذة الطباعة اختر «حفظ بصيغة PDF».');
+}
+$('newQuoteVisual').onclick=openQuote;$('quoteClose').onclick=()=>quoteModal.style.display='none';
+$('quoteAddProduct').onclick=()=>{const id=$('quoteProduct').value,p=db.products.find(x=>x.id===id);if(!p){toast('اختر منتجًا أولًا');return}const found=quoteCart.find(x=>x.productId===id);if(found)found.qty+=1;else quoteCart.push({productId:p.id,name:p.name,qty:1,price:posPrice(p)});renderQuoteItems()};
+$('quotePrint').onclick=()=>printQuote(false);$('quoteSavePdf').onclick=()=>printQuote(true);
+
 renderAll();
 })();
