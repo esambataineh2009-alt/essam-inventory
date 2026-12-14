@@ -263,7 +263,7 @@ async function invoiceToolSave(){
  }
  const ok=save(true);if(ok===false){toast('تعذر حفظ التعديلات محليًا');return}
  if(window.inventoryCloudSave){const cloudOK=await window.inventoryCloudSave();if(!cloudOK){toast('التعديل محفوظ على الجهاز، لكن تعذر حفظه بالسحابة');return}}
- toast(isSale?'تم حفظ تعديل الفاتورة بنجاح':'تم حفظ الفاتورة. رصيد المورد: '+money(supplierBalanceBefore)+' ← '+money(Number(supplier.balance)||0)+' (تغيير '+money(supplierBalanceDelta)+')');invoiceToolFind();
+ toast(isSale?'تم حفظ تعديل الفاتورة بنجاح':'تم حفظ الفاتورة. رصيد المورد: '+money(supplierBalanceBefore)+' ← '+money(Number(supplierBalanceBefore+supplierBalanceDelta)||0)+' (تغيير '+money(supplierBalanceDelta)+')');invoiceToolFind();
 }
 async function invoiceToolCancel(){
  if(!confirm('متأكد من إلغاء الفاتورة؟ سيتم تعديل المخزون والأرصدة.'))return;
