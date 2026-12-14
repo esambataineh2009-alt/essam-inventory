@@ -194,6 +194,7 @@ function invoiceToolFind(){
 $('invoiceToolsSearch').onsubmit=e=>{e.preventDefault();invoiceToolFind()};
 function invoiceToolRender(){
  const result=$('invoiceToolsResult'),isSale=invoiceToolMode==='editSale'||invoiceToolMode==='cancelSale',cancel=invoiceToolMode==='cancelSale'||invoiceToolMode==='cancelPurchase';
+ const printButton='<p style="margin:12px 0"><button type="button" class="smallbtn" id="invoiceToolPrint">🖨️ طباعة الفاتورة</button></p>';
  if(isSale){
   const s=invoiceToolCurrent;
   result.innerHTML='<h3>فاتورة مبيعات رقم '+esc(s.no)+' · '+esc(s.date||'')+'</h3><p>العميل: '+esc(s.customer||'زبون نقدي')+' | الإجمالي: '+money(s.total)+' | المدفوع: '+money(s.paid||0)+'</p>'+
@@ -206,6 +207,8 @@ function invoiceToolRender(){
  if(!cancel){result.innerHTML+='<p style="margin-top:15px"><button type="button" class="gold" id="invoiceToolSave">حفظ التعديلات</button></p>';result.querySelectorAll('[data-it-remove]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.itRemove);if(isSale)invoiceToolCurrent.items.splice(i,1);else invoiceToolCurrent.rows.splice(i,1);invoiceToolRender()});$('invoiceToolSave').onclick=invoiceToolSave}
  else result.innerHTML+='<p style="margin-top:15px"><button type="button" class="danger" id="invoiceToolCancel">تأكيد إلغاء الفاتورة</button></p>';
  if(cancel)$('invoiceToolCancel').onclick=invoiceToolCancel;
+ result.innerHTML=printButton+result.innerHTML;
+ $('invoiceToolPrint').onclick=()=>{if(isSale)printInvoice(invoiceToolCurrent.id);else printPurchase(invoiceToolCurrent.id)};
 }
 function invoiceToolSave(){
  const isSale=invoiceToolMode==='editSale',obj=invoiceToolCurrent;
