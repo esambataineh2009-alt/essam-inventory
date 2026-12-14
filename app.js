@@ -181,7 +181,7 @@ repairCreditCustomers();
 
 /* Invoice editing and cancellation tools */
 let invoiceToolMode='editSale',invoiceToolCurrent=null;
-window.inventoryInvoiceAction=function(mode){invoiceToolMode=mode;const labels={editSale:'تعديل فاتورة مبيعات',cancelSale:'إلغاء فاتورة مبيعات',editPurchase:'تعديل فاتورة مشتريات',cancelPurchase:'إلغاء فاتورة مشتريات'};$('invoiceToolsTitle').textContent=labels[mode]||'إدارة الفواتير';$('invoiceToolsNumber').value='';$('invoiceToolsResult').innerHTML='';openPage('invoiceTools');};
+window.inventoryInvoiceAction=function(mode){try{invoiceToolMode=mode;const labels={editSale:'تعديل فاتورة مبيعات',cancelSale:'إلغاء فاتورة مبيعات',editPurchase:'تعديل فاتورة مشتريات',cancelPurchase:'إلغاء فاتورة مشتريات'};const title=document.getElementById('invoiceToolsTitle'),number=document.getElementById('invoiceToolsNumber'),result=document.getElementById('invoiceToolsResult');if(!title||!number||!result)throw new Error('عناصر إدارة الفواتير غير موجودة بالصفحة');title.textContent=labels[mode]||'إدارة الفواتير';number.value='';result.innerHTML='';openPage('invoiceTools');number.focus();}catch(err){console.error('invoice action failed',err);toast('تعذر فتح إدارة الفواتير: '+(err?.message||err));}};window.inventoryInvoiceFind=invoiceToolFind;window.inventoryInvoiceSave=invoiceToolSave;window.inventoryInvoiceCancel=invoiceToolCancel;
 function invoiceToolFind(){
  const query=String($('invoiceToolsNumber').value||'').trim();
  if(!query){toast('أدخل رقم الفاتورة');return}
