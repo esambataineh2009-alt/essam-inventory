@@ -248,7 +248,7 @@ async function invoiceToolSave(){
   if(cust)cust.balance=(Number(cust.balance)||0)+(newDue-oldDue);
   obj.items=rows.map((it,i)=>({...it,qty:qtyValues[i],price:valueValues[i]}));obj.total=total;obj.paid=paid;
  }else{
-  const inv=obj,x=inv.first,oldDue=oldRows.reduce((sum,row)=>sum+(row.remaining==null?Math.max(0,(Number(row.total)||((Number(row.qty)||0)*(Number(row.cost)||0)))-(Number(row.paid)||0)):Math.max(0,Number(row.remaining)||0)),0),newDue=Math.max(0,total-paid),normalizeSupplierName=v=>String(v||'').trim().replace(/[\\s\\u0640\\u064B-\\u065F]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase(),supplier=db.suppliers.find(s=>String(s.id)===String(x.supplierId))||db.suppliers.find(s=>normalizeSupplierName(s.name)===normalizeSupplierName(x.supplier))||db.suppliers.find(s=>inv.rows.some(row=>normalizeSupplierName(row.supplier)===normalizeSupplierName(s.name)));
+  const inv=obj,x=inv.first,oldDue=Math.max(0,Number(inv.remaining)||0),newDue=Math.max(0,total-paid),normalizeSupplierName=v=>String(v||'').trim().replace(/[\\s\\u0640\\u064B-\\u065F]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').toLowerCase(),supplier=db.suppliers.find(s=>String(s.id)===String(x.supplierId))||db.suppliers.find(s=>normalizeSupplierName(s.name)===normalizeSupplierName(x.supplier))||db.suppliers.find(s=>inv.rows.some(row=>normalizeSupplierName(row.supplier)===normalizeSupplierName(s.name)));
   // Undo original purchase stock movement, then apply edited quantities.
   for(const old of oldRows){const p=findProd(old);if(p)p.qty=(Number(p.qty)||0)-Number(old.qty||0)}
   for(let i=0;i<rows.length;i++){const p=findProd(rows[i]);p.qty=(Number(p.qty)||0)+qtyValues[i];p.cost=valueValues[i]}
