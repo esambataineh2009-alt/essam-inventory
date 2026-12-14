@@ -231,9 +231,13 @@ async function invoiceToolSave(){
  // Validate products and stock before changing anything.
  for(let i=0;i<rows.length;i++){const p=findProd(rows[i]);if(!p){toast('تعذر تحديد الصنف في المخزون: '+(isSale?rows[i].name:rows[i].product));return}}
  if(isSale){
-  const saleItemsOld=obj.items.map(it=>({...it}));
-  for(const it of saleItemsOld){const p=findProd(it);if(p)p.qty=(Number(p.qty)||0)+Number(it.qty||0)}
-  for(let i=0;i<rows.length;i++){const p=findProd(rows[i]);if(Number(p.qty||0)<qtyValues[i]){saleItemsOld.forEach(old=>{const pp=findProd(old);if(pp)pp.qty-=Number(old.qty||0)});toast('الكمية المتوفرة لا تكفي للصنف '+rows[i].name);return}p.qty-=qtyValues[i]}
+  const stockPlan=new Map();
+  const addStock=(it,delta)=>{const p=findProd(it),key=p.id;if(!stockPlan.has(key))stockPlan.set(key,{product:p,qty:Number(p.qty||0)});stockPlan.get(key).qty+=delta};
+  obj.items.forEach(it=>addStock(it,Number(it.qty||0)));
+  rows.forEach((it,i)=>addStock(it,-qtyValues[i]));
+  const shortage=Array.from(stockPlan.values()).find(entry=>entry.qty<0);
+  if(shortage){toast('الكمية المتوفرة لا تكفي للصنف '+shortage.product.name);return}
+  stockPlan.forEach(entry=>entry.product.qty=entry.qty);
   const oldDue=Math.max(0,Number(obj.total||0)-Number(obj.paid||0)),newDue=Math.max(0,total-paid),cust=db.customers.find(c=>c.id===obj.customerId);
   if(cust)cust.balance=(Number(cust.balance)||0)+(newDue-oldDue);
   obj.items=rows.map((it,i)=>({...it,qty:qtyValues[i],price:valueValues[i]}));obj.total=total;obj.paid=paid;
@@ -265,7 +269,8 @@ async function invoiceToolCancel(){
   db.sales=db.sales.filter(s=>s.id!==obj.id);
  }else{
   const inv=obj,supplier=db.suppliers.find(s=>s.id===inv.first.supplierId)||db.suppliers.find(s=>String(s.name||'').trim().toLowerCase()===String(inv.first.supplier||'').trim().toLowerCase());
-  for(const it of inv.rows){const p=findProd(it);if(!p){toast('تعذر تحديد صنف في المخزون: '+it.product);return}if(Number(p.qty||0)<Number(it.qty||0)){toast('المخزون لا يكفي لإلغاء فاتورة المشتريات للصنف '+it.product);return}}
+  for(const it of inv.rows){const p=findProd(it);if(!p){toast('تعذر تحديد صنف في المخزون: '+it.product);return}}
+  // Purchased stock already sold may make the quantity negative after cancellation.
   inv.rows.forEach(it=>{const p=findProd(it);p.qty=(Number(p.qty)||0)-Number(it.qty||0)});
   if(supplier)supplier.balance=(Number(supplier.balance)||0)-Number(inv.remaining||0);
   const ids=new Set(inv.rows.map(r=>r.id));db.purchases=db.purchases.filter(p=>!ids.has(p.id));
