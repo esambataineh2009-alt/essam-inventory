@@ -175,5 +175,75 @@ $('quotePrint').onclick=()=>printQuote(false);$('quoteSavePdf').onclick=()=>prin
 
 function repairCreditCustomers(){let changed=false;for(const sale of db.sales){if(sale.payment!=='آجل')continue;const name=String(sale.customer||'').trim();if(!name||name==='زبون نقدي')continue;let customer=sale.customerId?db.customers.find(c=>c.id===sale.customerId):null;if(!customer)customer=db.customers.find(c=>String(c.name||'').trim().toLowerCase()===name.toLowerCase());if(!customer){customer={id:uid(),name,phone:'',balance:0};db.customers.push(customer);changed=true}if(!sale.customerId){sale.customerId=customer.id;customer.balance=(Number(customer.balance)||0)+Math.max(0,(Number(sale.total)||0)-(Number(sale.paid)||0));changed=true}else if(sale.customerId!==customer.id){sale.customerId=customer.id;changed=true}}if(changed){try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}if(window.inventoryCloudSave)window.inventoryCloudSave()}}
 repairCreditCustomers();
+
+/* Invoice editing and cancellation tools */
+let invoiceToolMode='editSale',invoiceToolCurrent=null;
+window.inventoryInvoiceAction=function(mode){invoiceToolMode=mode;const labels={editSale:'تعديل فاتورة مبيعات',cancelSale:'إلغاء فاتورة مبيعات',editPurchase:'تعديل فاتورة مشتريات',cancelPurchase:'إلغاء فاتورة مشتريات'};$('invoiceToolsTitle').textContent=labels[mode]||'إدارة الفواتير';$('invoiceToolsNumber').value='';$('invoiceToolsResult').innerHTML='';openPage('invoiceTools');};
+function invoiceToolFind(){
+ const query=String($('invoiceToolsNumber').value||'').trim();
+ if(!query){toast('أدخل رقم الفاتورة');return}
+ invoiceToolCurrent=null;
+ if(invoiceToolMode==='editSale'||invoiceToolMode==='cancelSale'){
+  invoiceToolCurrent=db.sales.find(s=>String(s.no||'').trim()===query||String(s.id||'').trim()===query)||null;
+ }else{
+  invoiceToolCurrent=groupPurchaseInvoices().find(g=>String(g.first.ref||'').trim()===query||String(g.id||'').trim()===query||g.rows.some(r=>String(r.invoiceId||'').trim()===query))||null;
+ }
+ if(!invoiceToolCurrent){$('invoiceToolsResult').innerHTML='<p style="color:#b91c1c">لم يتم العثور على الفاتورة. تحقق من الرقم.</p>';return}
+ invoiceToolRender();
+}
+$('invoiceToolsSearch').onsubmit=e=>{e.preventDefault();invoiceToolFind()};
+function invoiceToolRender(){
+ const result=$('invoiceToolsResult'),isSale=invoiceToolMode==='editSale'||invoiceToolMode==='cancelSale',cancel=invoiceToolMode==='cancelSale'||invoiceToolMode==='cancelPurchase';
+ if(isSale){
+  const s=invoiceToolCurrent;
+  result.innerHTML='<h3>فاتورة مبيعات رقم '+esc(s.no)+' · '+esc(s.date||'')+'</h3><p>العميل: '+esc(s.customer||'زبون نقدي')+' | الإجمالي: '+money(s.total)+' | المدفوع: '+money(s.paid||0)+'</p>'+
+  (cancel?'<p style="color:#b91c1c;font-weight:bold">سيتم إلغاء الفاتورة وإرجاع الأصناف للمخزون.</p>':'<div class="tablebox"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>حذف</th></tr></thead><tbody>'+s.items.map((it,i)=>'<tr><td>'+esc(it.name)+'</td><td><input type="number" min="0" step="1" data-it-qty="'+i+'" value="'+Number(it.qty||0)+'"></td><td><input type="number" min="0" step=".01" data-it-price="'+i+'" value="'+Number(it.price||0)+'"></td><td><button type="button" class="smallbtn" data-it-remove="'+i+'">حذف</button></td></tr>').join('')+'</tbody></table></div><label>المبلغ المدفوع <input id="invoiceToolPaid" type="number" min="0" step=".01" value="'+Number(s.paid||0)+'"></label>');
+ }else{
+  const inv=invoiceToolCurrent,x=inv.first;
+  result.innerHTML='<h3>فاتورة مشتريات '+esc(x.ref||inv.id)+' · '+esc(x.date||'')+'</h3><p>المورد: '+esc(x.supplier||'')+' | الإجمالي: '+money(inv.total)+' | المدفوع: '+money(inv.paid)+'</p>'+
+  (cancel?'<p style="color:#b91c1c;font-weight:bold">سيتم إلغاء الفاتورة وخصم أصنافها من المخزون.</p>':'<div class="tablebox"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>تكلفة الوحدة</th><th>حذف</th></tr></thead><tbody>'+inv.rows.map((it,i)=>'<tr><td>'+esc(it.product)+'</td><td><input type="number" min="0" step="1" data-it-qty="'+i+'" value="'+Number(it.qty||0)+'"></td><td><input type="number" min="0" step=".01" data-it-cost="'+i+'" value="'+Number(it.cost||0)+'"></td><td><button type="button" class="smallbtn" data-it-remove="'+i+'">حذف</button></td></tr>').join('')+'</tbody></table></div><label>المبلغ المدفوع <input id="invoiceToolPaid" type="number" min="0" step=".01" value="'+Number(inv.paid||0)+'"></label>');
+ }
+ if(!cancel){result.innerHTML+='<p style="margin-top:15px"><button type="button" class="gold" id="invoiceToolSave">حفظ التعديلات</button></p>';result.querySelectorAll('[data-it-remove]').forEach(b=>b.onclick=()=>{const i=Number(b.dataset.itRemove);if(isSale)invoiceToolCurrent.items.splice(i,1);else invoiceToolCurrent.rows.splice(i,1);invoiceToolRender()});$('invoiceToolSave').onclick=invoiceToolSave}
+ else result.innerHTML+='<p style="margin-top:15px"><button type="button" class="danger" id="invoiceToolCancel">تأكيد إلغاء الفاتورة</button></p>';
+ if(cancel)$('invoiceToolCancel').onclick=invoiceToolCancel;
+}
+function invoiceToolSave(){
+ const isSale=invoiceToolMode==='editSale',obj=invoiceToolCurrent;
+ const rows=isSale?obj.items:obj.rows;
+ for(let i=0;i<rows.length;i++){const q=Number($('[data-it-qty="'+i+'"]')?.value),v=Number((isSale?$('[data-it-price="'+i+'"]'):$('[data-it-cost="'+i+'"]'))?.value);if(!Number.isFinite(q)||q<0||!Number.isFinite(v)||v<0){toast('تأكد من الكميات والأسعار');return}rows[i].qty=q;if(isSale)rows[i].price=v;else rows[i].cost=v}
+ const paid=Number($('invoiceToolPaid').value);if(!Number.isFinite(paid)||paid<0){toast('أدخل مبلغًا مدفوعًا صحيحًا');return}
+ const total=rows.reduce((sum,it)=>sum+Number(it.qty||0)*Number(isSale?it.price:it.cost||0),0);
+ if(paid>total){toast('المبلغ المدفوع لا يجوز أن يتجاوز الإجمالي');return}
+ if(isSale){
+  const oldDue=Math.max(0,Number(obj.total||0)-Number(obj.paid||0)),newDue=Math.max(0,total-paid);
+  obj.items.forEach(it=>{const p=db.products.find(p=>p.id===it.productId)||db.products.find(p=>String(p.name||'')===String(it.name||''));if(p)p.qty=(Number(p.qty)||0)+Number(it.qty||0)});
+  for(const it of rows){const p=db.products.find(p=>p.id===it.productId)||db.products.find(p=>String(p.name||'')===String(it.name||''));if(!p){toast('تعذر تحديد صنف في المخزون: '+it.name);return}if(Number(p.qty||0)<it.qty){toast('الكمية المتوفرة لا تكفي للصنف '+it.name);return}p.qty-=it.qty}
+  const cust=db.customers.find(c=>c.id===obj.customerId);if(cust)cust.balance=(Number(cust.balance)||0)+(newDue-oldDue);
+  obj.total=total;obj.paid=paid;
+ }else{
+  const oldDue=Number(obj.remaining||0),newDue=Math.max(0,total-paid),x=obj.first;
+  rows.forEach(it=>{const p=db.products.find(p=>p.id===it.productId)||db.products.find(p=>String(p.name||'')===String(it.product||''));if(p)p.qty=(Number(p.qty)||0)-Number(it.qty||0)});
+  for(const it of rows){const p=db.products.find(p=>p.id===it.productId)||db.products.find(p=>String(p.name||'')===String(it.product||''));if(!p){toast('تعذر تحديد صنف في المخزون: '+it.product);return}p.qty=(Number(p.qty)||0)+it.qty;p.cost=it.cost;it.total=it.qty*it.cost}
+  const supplier=db.suppliers.find(s=>s.id===x.supplierId)||db.suppliers.find(s=>String(s.name||'').trim().toLowerCase()===String(x.supplier||'').trim().toLowerCase());if(supplier)supplier.balance=(Number(supplier.balance)||0)+(newDue-oldDue);
+  const scale=total?paid/total:0;rows.forEach(it=>{it.paid=it.total*scale;it.remaining=Math.max(0,it.total-it.paid)});
+ }
+ const ok=save();if(ok===false){toast('تعذر حفظ التعديلات');return}if(window.inventoryCloudSave)window.inventoryCloudSave();toast('تم حفظ تعديل الفاتورة');invoiceToolFind();
+}
+function invoiceToolCancel(){
+ if(!confirm('متأكد من إلغاء الفاتورة؟ سيتم تعديل المخزون والأرصدة.'))return;
+ const isSale=invoiceToolMode==='cancelSale',obj=invoiceToolCurrent;
+ if(isSale){
+  obj.items.forEach(it=>{const p=db.products.find(p=>p.id===it.productId)||db.products.find(p=>String(p.name||'')===String(it.name||''));if(p)p.qty=(Number(p.qty)||0)+Number(it.qty||0)});
+  const due=Math.max(0,Number(obj.total||0)-Number(obj.paid||0)),cust=db.customers.find(c=>c.id===obj.customerId);if(cust)cust.balance=Math.max(0,(Number(cust.balance)||0)-due);
+  db.sales=db.sales.filter(s=>s.id!==obj.id);
+ }else{
+  const inv=obj,supplier=db.suppliers.find(s=>s.id===inv.first.supplierId)||db.suppliers.find(s=>String(s.name||'').trim().toLowerCase()===String(inv.first.supplier||'').trim().toLowerCase());
+  inv.rows.forEach(it=>{const p=db.products.find(p=>p.id===it.productId)||db.products.find(p=>String(p.name||'')===String(it.product||''));if(p)p.qty=Math.max(0,(Number(p.qty)||0)-Number(it.qty||0))});
+  if(supplier)supplier.balance=Math.max(0,(Number(supplier.balance)||0)-Number(inv.remaining||0));
+  const ids=new Set(inv.rows.map(r=>r.id));db.purchases=db.purchases.filter(p=>!ids.has(p.id));
+ }
+ const ok=save();if(ok===false){toast('تعذر حفظ إلغاء الفاتورة');return}if(window.inventoryCloudSave)window.inventoryCloudSave();$('invoiceToolsResult').innerHTML='<p style="color:#15803d;font-weight:bold">تم إلغاء الفاتورة.</p>';invoiceToolCurrent=null;
+}
+
 renderAll();
 })();
