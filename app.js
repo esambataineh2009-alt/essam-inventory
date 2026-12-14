@@ -256,14 +256,14 @@ async function invoiceToolSave(){
   inv.rows=rows.map((it,i)=>({...it,qty:qtyValues[i],cost:valueValues[i],total:qtyValues[i]*valueValues[i],paid:qtyValues[i]*valueValues[i]*scale,remaining:Math.max(0,qtyValues[i]*valueValues[i]*(1-scale))}));
   // Keep the purchase invoice number and id on each item row.
   inv.rows.forEach(it=>{it.invoiceId=x.invoiceId||it.invoiceId;it.invoiceNo=inv.invoiceNo||x.invoiceNo});
-  if(!supplier){toast('تم تعديل الفاتورة، لكن لم يتم العثور على حساب المورد لتحديث رصيده. راجع اسم المورد في الفاتورة.');return}supplier.balance=(Number(supplier.balance)||0)+(newDue-oldDue);
+  if(!supplier){toast('تم تعديل الفاتورة، لكن لم يتم العثور على حساب المورد لتحديث رصيده. راجع اسم المورد في الفاتورة.');return}const supplierBalanceBefore=Number(supplier.balance)||0,supplierBalanceDelta=Number((newDue-oldDue).toFixed(2));supplier.balance=Number((supplierBalanceBefore+supplierBalanceDelta).toFixed(2));
   inv.total=total;inv.paid=paid;inv.remaining=newDue;
   db.purchases=db.purchases.filter(it=>!oldRows.some(old=>old.id===it.id));
   db.purchases.push(...inv.rows);
  }
  const ok=save(true);if(ok===false){toast('تعذر حفظ التعديلات محليًا');return}
  if(window.inventoryCloudSave){const cloudOK=await window.inventoryCloudSave();if(!cloudOK){toast('التعديل محفوظ على الجهاز، لكن تعذر حفظه بالسحابة');return}}
- toast('تم حفظ تعديل الفاتورة بنجاح');invoiceToolFind();
+ toast(isSale?'تم حفظ تعديل الفاتورة بنجاح':'تم حفظ الفاتورة. رصيد المورد: '+money(supplierBalanceBefore)+' ← '+money(Number(supplier.balance)||0)+' (تغيير '+money(supplierBalanceDelta)+')');invoiceToolFind();
 }
 async function invoiceToolCancel(){
  if(!confirm('متأكد من إلغاء الفاتورة؟ سيتم تعديل المخزون والأرصدة.'))return;
