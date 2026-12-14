@@ -210,42 +210,66 @@ function invoiceToolRender(){
  result.innerHTML=printButton+result.innerHTML;
  $('invoiceToolPrint').onclick=()=>{if(isSale)printInvoice(invoiceToolCurrent.id);else printPurchase(invoiceToolCurrent.id)};
 }
-function invoiceToolSave(){
- const isSale=invoiceToolMode==='editSale',obj=invoiceToolCurrent;
- const rows=isSale?obj.items:obj.rows;
- for(let i=0;i<rows.length;i++){const q=Number($('[data-it-qty="'+i+'"]')?.value),v=Number((isSale?$('[data-it-price="'+i+'"]'):$('[data-it-cost="'+i+'"]'))?.value);if(!Number.isFinite(q)||q<0||!Number.isFinite(v)||v<0){toast('تأكد من الكميات والأسعار');return}rows[i].qty=q;if(isSale)rows[i].price=v;else rows[i].cost=v}
- const paid=Number($('invoiceToolPaid').value);if(!Number.isFinite(paid)||paid<0){toast('أدخل مبلغًا مدفوعًا صحيحًا');return}
- const total=rows.reduce((sum,it)=>sum+Number(it.qty||0)*Number(isSale?it.price:it.cost||0),0);
- if(paid>total){toast('المبلغ المدفوع لا يجوز أن يتجاوز الإجمالي');return}
- if(isSale){
-  const oldDue=Math.max(0,Number(obj.total||0)-Number(obj.paid||0)),newDue=Math.max(0,total-paid);
-  obj.items.forEach(it=>{const p=db.products.find(p=>p.id===it.productId)||db.products.find(p=>String(p.name||'')===String(it.name||''));if(p)p.qty=(Number(p.qty)||0)+Number(it.qty||0)});
-  for(const it of rows){const p=db.products.find(p=>p.id===it.productId)||db.products.find(p=>String(p.name||'')===String(it.name||''));if(!p){toast('تعذر تحديد صنف في المخزون: '+it.name);return}if(Number(p.qty||0)<it.qty){toast('الكمية المتوفرة لا تكفي للصنف '+it.name);return}p.qty-=it.qty}
-  const cust=db.customers.find(c=>c.id===obj.customerId);if(cust)cust.balance=(Number(cust.balance)||0)+(newDue-oldDue);
-  obj.total=total;obj.paid=paid;
- }else{
-  const oldDue=Number(obj.remaining||0),newDue=Math.max(0,total-paid),x=obj.first;
-  rows.forEach(it=>{const p=db.products.find(p=>p.id===it.productId)||db.products.find(p=>String(p.name||'')===String(it.product||''));if(p)p.qty=(Number(p.qty)||0)-Number(it.qty||0)});
-  for(const it of rows){const p=db.products.find(p=>p.id===it.productId)||db.products.find(p=>String(p.name||'')===String(it.product||''));if(!p){toast('تعذر تحديد صنف في المخزون: '+it.product);return}p.qty=(Number(p.qty)||0)+it.qty;p.cost=it.cost;it.total=it.qty*it.cost}
-  const supplier=db.suppliers.find(s=>s.id===x.supplierId)||db.suppliers.find(s=>String(s.name||'').trim().toLowerCase()===String(x.supplier||'').trim().toLowerCase());if(supplier)supplier.balance=(Number(supplier.balance)||0)+(newDue-oldDue);
-  const scale=total?paid/total:0;rows.forEach(it=>{it.paid=it.total*scale;it.remaining=Math.max(0,it.total-it.paid)});
+async function invoiceToolSave(){
+ const isSale=invoiceToolMode==='editSale',obj=invoiceToolCurrent,rows=isSale?obj.items:obj.rows;
+ const qtyValues=[],valueValues=[];
+ for(let i=0;i<rows.length;i++){
+  const q=Number($('[data-it-qty="'+i+'"]')?.value),v=Number((isSale?$('[data-it-price="'+i+'"]'):$('[data-it-cost="'+i+'"]'))?.value);
+  if(!Number.isFinite(q)||q<0||!Number.isFinite(v)||v<0){toast('تأكد من الكميات والأسعار');return}
+  qtyValues.push(q);valueValues.push(v)
  }
- const ok=save();if(ok===false){toast('تعذر حفظ التعديلات');return}if(window.inventoryCloudSave)window.inventoryCloudSave();toast('تم حفظ تعديل الفاتورة');invoiceToolFind();
+ if(!rows.length){toast('الفاتورة لازم تحتوي صنف واحد على الأقل');return}
+ const paid=Number($('invoiceToolPaid').value);
+ if(!Number.isFinite(paid)||paid<0){toast('أدخل مبلغًا مدفوعًا صحيحًا');return}
+ const total=rows.reduce((sum,it,i)=>sum+qtyValues[i]*valueValues[i],0);
+ if(paid>total){toast('المبلغ المدفوع لا يجوز أن يتجاوز الإجمالي');return}
+ const findProd=it=>db.products.find(p=>p.id===it.productId)||db.products.find(p=>String(p.name||'').trim()===String(isSale?it.name:it.product||'').trim());
+ const oldRows=rows.map(it=>({...it}));
+ // Validate products and stock before changing anything.
+ for(let i=0;i<rows.length;i++){const p=findProd(rows[i]);if(!p){toast('تعذر تحديد الصنف في المخزون: '+(isSale?rows[i].name:rows[i].product));return}}
+ if(isSale){
+  const saleItemsOld=obj.items.map(it=>({...it}));
+  for(const it of saleItemsOld){const p=findProd(it);if(p)p.qty=(Number(p.qty)||0)+Number(it.qty||0)}
+  for(let i=0;i<rows.length;i++){const p=findProd(rows[i]);if(Number(p.qty||0)<qtyValues[i]){saleItemsOld.forEach(old=>{const pp=findProd(old);if(pp)pp.qty-=Number(old.qty||0)});toast('الكمية المتوفرة لا تكفي للصنف '+rows[i].name);return}p.qty-=qtyValues[i]}
+  const oldDue=Math.max(0,Number(obj.total||0)-Number(obj.paid||0)),newDue=Math.max(0,total-paid),cust=db.customers.find(c=>c.id===obj.customerId);
+  if(cust)cust.balance=(Number(cust.balance)||0)+(newDue-oldDue);
+  obj.items=rows.map((it,i)=>({...it,qty:qtyValues[i],price:valueValues[i]}));obj.total=total;obj.paid=paid;
+ }else{
+  const inv=obj,x=inv.first,oldDue=Number(inv.remaining||0),newDue=Math.max(0,total-paid),supplier=db.suppliers.find(s=>s.id===x.supplierId)||db.suppliers.find(s=>String(s.name||'').trim().toLowerCase()===String(x.supplier||'').trim().toLowerCase());
+  // Undo original purchase stock movement, then apply edited quantities.
+  for(const old of oldRows){const p=findProd(old);if(p)p.qty=Math.max(0,(Number(p.qty)||0)-Number(old.qty||0))}
+  for(let i=0;i<rows.length;i++){const p=findProd(rows[i]);p.qty=(Number(p.qty)||0)+qtyValues[i];p.cost=valueValues[i]}
+  const scale=total?paid/total:0;
+  inv.rows=rows.map((it,i)=>({...it,qty:qtyValues[i],cost:valueValues[i],total:qtyValues[i]*valueValues[i],paid:qtyValues[i]*valueValues[i]*scale,remaining:Math.max(0,qtyValues[i]*valueValues[i]*(1-scale))}));
+  // Keep the purchase invoice number and id on each item row.
+  inv.rows.forEach(it=>{it.invoiceId=x.invoiceId||it.invoiceId;it.invoiceNo=inv.invoiceNo||x.invoiceNo});
+  if(supplier)supplier.balance=(Number(supplier.balance)||0)+(newDue-oldDue);
+  inv.total=total;inv.paid=paid;inv.remaining=newDue;
+  db.purchases=db.purchases.filter(it=>!oldRows.some(old=>old.id===it.id));
+  db.purchases.push(...inv.rows);
+ }
+ const ok=save();if(ok===false){toast('تعذر حفظ التعديلات محليًا');return}
+ if(window.inventoryCloudSave){const cloudOK=await window.inventoryCloudSave();if(!cloudOK){toast('التعديل محفوظ على الجهاز، لكن تعذر حفظه بالسحابة');return}}
+ toast('تم حفظ تعديل الفاتورة بنجاح');invoiceToolFind();
 }
-function invoiceToolCancel(){
+async function invoiceToolCancel(){
  if(!confirm('متأكد من إلغاء الفاتورة؟ سيتم تعديل المخزون والأرصدة.'))return;
  const isSale=invoiceToolMode==='cancelSale',obj=invoiceToolCurrent;
+ const findProd=it=>db.products.find(p=>p.id===it.productId)||db.products.find(p=>String(p.name||'').trim()===String(isSale?it.name:it.product||'').trim());
  if(isSale){
-  obj.items.forEach(it=>{const p=db.products.find(p=>p.id===it.productId)||db.products.find(p=>String(p.name||'')===String(it.name||''));if(p)p.qty=(Number(p.qty)||0)+Number(it.qty||0)});
-  const due=Math.max(0,Number(obj.total||0)-Number(obj.paid||0)),cust=db.customers.find(c=>c.id===obj.customerId);if(cust)cust.balance=Math.max(0,(Number(cust.balance)||0)-due);
+  obj.items.forEach(it=>{const p=findProd(it);if(p)p.qty=(Number(p.qty)||0)+Number(it.qty||0)});
+  const due=Math.max(0,Number(obj.total||0)-Number(obj.paid||0)),cust=db.customers.find(c=>c.id===obj.customerId);if(cust)cust.balance=(Number(cust.balance)||0)-due;
   db.sales=db.sales.filter(s=>s.id!==obj.id);
  }else{
   const inv=obj,supplier=db.suppliers.find(s=>s.id===inv.first.supplierId)||db.suppliers.find(s=>String(s.name||'').trim().toLowerCase()===String(inv.first.supplier||'').trim().toLowerCase());
-  inv.rows.forEach(it=>{const p=db.products.find(p=>p.id===it.productId)||db.products.find(p=>String(p.name||'')===String(it.product||''));if(p)p.qty=Math.max(0,(Number(p.qty)||0)-Number(it.qty||0))});
-  if(supplier)supplier.balance=Math.max(0,(Number(supplier.balance)||0)-Number(inv.remaining||0));
+  for(const it of inv.rows){const p=findProd(it);if(!p){toast('تعذر تحديد صنف في المخزون: '+it.product);return}if(Number(p.qty||0)<Number(it.qty||0)){toast('المخزون لا يكفي لإلغاء فاتورة المشتريات للصنف '+it.product);return}}
+  inv.rows.forEach(it=>{const p=findProd(it);p.qty=(Number(p.qty)||0)-Number(it.qty||0)});
+  if(supplier)supplier.balance=(Number(supplier.balance)||0)-Number(inv.remaining||0);
   const ids=new Set(inv.rows.map(r=>r.id));db.purchases=db.purchases.filter(p=>!ids.has(p.id));
  }
- const ok=save();if(ok===false){toast('تعذر حفظ إلغاء الفاتورة');return}if(window.inventoryCloudSave)window.inventoryCloudSave();$('invoiceToolsResult').innerHTML='<p style="color:#15803d;font-weight:bold">تم إلغاء الفاتورة.</p>';invoiceToolCurrent=null;
+ const ok=save();if(ok===false){toast('تعذر حفظ إلغاء الفاتورة');return}
+ if(window.inventoryCloudSave){const cloudOK=await window.inventoryCloudSave();if(!cloudOK){toast('الإلغاء محفوظ على الجهاز، لكن تعذر حفظه بالسحابة');return}}
+ $('invoiceToolsResult').innerHTML='<p style="color:#15803d;font-weight:bold">تم إلغاء الفاتورة بنجاح.</p>';invoiceToolCurrent=null;
 }
 
 renderAll();
