@@ -103,8 +103,8 @@ if($('toggleApp'))$('toggleApp').onclick=async()=>{if(window.inventoryRole&&!['o
  const rpc=async(name,args={})=>{const {data,error}=await client.rpc(name,args);if(error)throw error;return data};
  const escG=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const dateG=s=>s?new Date(s).toLocaleDateString('ar-JO'):'—';
- async function refresh(){try{
- const state=await rpc('global_admin_state'),codes=await rpc('global_admin_activation_codes');
+ async function refresh(){ $('globalCodesTable').textContent='جارٍ تحميل مفاتيح التفعيل...'; try{
+ const state=await rpc('global_admin_state'); const codesRaw=await rpc('global_admin_activation_codes'); const codes=Array.isArray(codesRaw)?codesRaw:(codesRaw&&Array.isArray(codesRaw.data)?codesRaw.data:[]);
  $('globalStoreCount').textContent=state.stores??state.organizations?.length??0;
  $('globalCodesCount').textContent=codes.length;
  const validCodes=codes.filter(c=>c.status==='active'&&new Date(c.expires_at)>new Date());
@@ -113,7 +113,7 @@ if($('toggleApp'))$('toggleApp').onclick=async()=>{if(window.inventoryRole&&!['o
  $('globalToggleApp').textContent=state.enabled?'إيقاف التطبيق بالكامل':'تشغيل التطبيق بالكامل';
  $('globalStoresTable').innerHTML=state.organizations?.length?'<table><thead><tr><th>المحل</th><th>البريد</th><th>تاريخ التسجيل</th><th>الحالة</th><th>التحكم</th></tr></thead><tbody>'+state.organizations.map(o=>'<tr><td>'+escG(o.name)+'</td><td>'+escG(o.owner_email)+'</td><td>'+dateG(o.created_at)+'</td><td>'+(o.enabled?'فعال':'موقوف')+'</td><td><button type="button" class="'+(o.enabled?'danger':'gold')+'" data-store="'+o.id+'" data-enabled="'+(!o.enabled)+'">'+(o.enabled?'إيقاف المتجر':'تشغيل المتجر')+'</button></td></tr>').join('')+'</tbody></table>':'لا يوجد تجار مسجلون بعد.';
  $('globalCodesTable').innerHTML=codes.length?'<table><thead><tr><th>المفتاح</th><th>التاجر</th><th>الجهاز</th><th>الحالة</th><th>الانتهاء</th><th>التحكم</th></tr></thead><tbody>'+codes.map(c=>'<tr><td><b>'+escG(c.code)+'</b><button type="button" class="outline" data-copy="'+escG(c.code)+'">نسخ</button></td><td>'+escG(c.customer_name)+'</td><td>'+escG(c.device)+'</td><td>'+escG(c.status)+'</td><td>'+dateG(c.expires_at)+'</td><td><button type="button" class="'+(c.status==='active'?'danger':'gold')+'" data-code="'+c.id+'" data-status="'+(c.status==='active'?'stopped':'active')+'">'+(c.status==='active'?'إيقاف':'تفعيل')+'</button></td></tr>').join('')+'</tbody></table>':'لا توجد مفاتيح تفعيل.';
- }catch(e){$('globalStoresTable').textContent='تعذر تحميل الإدارة: '+e.message;}}
+ }catch(e){$('globalCodesTable').innerHTML='<div style="color:#b91c1c;padding:12px">تعذر تحميل مفاتيح التفعيل: '+escG(e.message)+' <button type="button" id="globalRetryCodes">إعادة المحاولة</button></div>'; const retry=$('globalRetryCodes'); if(retry)retry.onclick=refresh; $('globalStoresTable').textContent='تعذر تحميل الإدارة: '+e.message;}}
  $('globalRefresh').onclick=refresh;
  $('globalToggleApp').onclick=async()=>{try{const state=await rpc('global_admin_state');await rpc('global_admin_set_app_enabled',{p_enabled:!state.enabled});await refresh();}catch(e){alert(e.message)}};
  $('globalStoresTable').onclick=async e=>{const b=e.target.closest('[data-store]');if(!b)return;try{await rpc('global_admin_set_store_enabled',{p_organization_id:b.dataset.store,p_enabled:b.dataset.enabled==='true'});await refresh()}catch(err){alert(err.message)}};
