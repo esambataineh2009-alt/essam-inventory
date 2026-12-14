@@ -218,7 +218,7 @@ async function invoiceToolSave(){
  const isSale=invoiceToolMode==='editSale',obj=invoiceToolCurrent,rows=isSale?obj.items:obj.rows;
  const qtyValues=[],valueValues=[];
  for(let i=0;i<rows.length;i++){
-  const q=Number($('[data-it-qty="'+i+'"]')?.value),v=Number((isSale?$('[data-it-price="'+i+'"]'):$('[data-it-cost="'+i+'"]'))?.value);
+  const q=Number($('invoiceToolsResult').querySelector('[data-it-qty="'+i+'"]')?.value),v=Number(($('invoiceToolsResult').querySelector(isSale?'[data-it-price="'+i+'"]':'[data-it-cost="'+i+'"]'))?.value);
   if(!Number.isFinite(q)||q<0||!Number.isFinite(v)||v<0){toast('تأكد من الكميات والأسعار');return}
   qtyValues.push(q);valueValues.push(v)
  }
