@@ -248,7 +248,7 @@ async function invoiceToolSave(){
   if(cust)cust.balance=(Number(cust.balance)||0)+(newDue-oldDue);
   obj.items=rows.map((it,i)=>({...it,qty:qtyValues[i],price:valueValues[i]}));obj.total=total;obj.paid=paid;
  }else{
-  const inv=obj,x=inv.first,oldDue=Number(inv.remaining||0),newDue=Math.max(0,total-paid),supplier=db.suppliers.find(s=>s.id===x.supplierId)||db.suppliers.find(s=>String(s.name||'').trim().toLowerCase()===String(x.supplier||'').trim().toLowerCase());
+  const inv=obj,x=inv.first,oldDue=inv.rows.reduce((sum,row)=>sum+Math.max(0,(Number(row.total)||((Number(row.qty)||0)*(Number(row.cost)||0)))-(Number(row.paid)||0)),0),newDue=Math.max(0,total-paid),supplier=db.suppliers.find(s=>s.id===x.supplierId)||db.suppliers.find(s=>String(s.name||'').trim().toLowerCase()===String(x.supplier||'').trim().toLowerCase());
   // Undo original purchase stock movement, then apply edited quantities.
   for(const old of oldRows){const p=findProd(old);if(p)p.qty=(Number(p.qty)||0)-Number(old.qty||0)}
   for(let i=0;i<rows.length;i++){const p=findProd(rows[i]);p.qty=(Number(p.qty)||0)+qtyValues[i];p.cost=valueValues[i]}
