@@ -95,7 +95,7 @@ setupPeople('customer');setupPeople('supplier');$('customerPaymentDate').value=t
  tx.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
  const invoiceNet=tx.reduce((sum,t)=>sum+t.debit-t.credit,0);
  const paymentsTotal=payments.reduce((sum,p)=>sum+(Number(p.amount)||0),0);
- const opening=Number(person.balance||0)-invoiceNet+(isCustomer?paymentsTotal:paymentsTotal);
+ const opening=Number(person.balance||0)-invoiceNet;
  let running=opening;
  const rows=[['—','الرصيد الافتتاحي',money(Math.max(0,opening)),money(Math.max(0,-opening)),money(running),'—']];
  tx.forEach(t=>{running+=t.debit-t.credit;rows.push([esc(t.date),esc(t.type),money(t.debit),money(t.credit),money(running),esc(t.note)])});
