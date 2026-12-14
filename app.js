@@ -217,9 +217,14 @@ function invoiceToolRender(){
 async function invoiceToolSave(){
  const isSale=invoiceToolMode==='editSale',obj=invoiceToolCurrent,rows=isSale?obj.items:obj.rows;
  const qtyValues=[],valueValues=[];
+ const editor=$('invoiceToolsResult');
+ const qtyInputs=Array.from(editor.querySelectorAll('input[data-it-qty]'));
+ const valueInputs=Array.from(editor.querySelectorAll(isSale?'input[data-it-price]':'input[data-it-cost]'));
+ if(qtyInputs.length!==rows.length||valueInputs.length!==rows.length){toast('عدد خانات الكمية أو السعر لا يطابق أصناف الفاتورة. أعد فتح الفاتورة.');return}
  for(let i=0;i<rows.length;i++){
-  const q=Number($('invoiceToolsResult').querySelector('[data-it-qty="'+i+'"]')?.value),v=Number(($('invoiceToolsResult').querySelector(isSale?'[data-it-price="'+i+'"]':'[data-it-cost="'+i+'"]'))?.value);
-  if(!Number.isFinite(q)||q<0||!Number.isFinite(v)||v<0){toast('تأكد من الكميات والأسعار');return}
+  const qRaw=qtyInputs[i].value.trim(),vRaw=valueInputs[i].value.trim();
+  const q=qRaw===''?NaN:Number(qRaw),v=vRaw===''?NaN:Number(vRaw);
+  if(!Number.isFinite(q)||q<0||!Number.isFinite(v)||v<0){toast('الصنف '+(i+1)+': أدخل كمية وسعرًا صحيحين');qtyInputs[i].focus();return}
   qtyValues.push(q);valueValues.push(v)
  }
  if(!rows.length){toast('الفاتورة لازم تحتوي صنف واحد على الأقل');return}
