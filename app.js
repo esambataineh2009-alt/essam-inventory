@@ -214,7 +214,7 @@ function invoiceToolRender(){
  result.innerHTML=printButton+result.innerHTML;
  $('invoiceToolPrint').onclick=()=>{if(isSale)printInvoice(invoiceToolCurrent.id);else printPurchase(invoiceToolCurrent.id)};
 }
-async async function invoiceToolSave(){
+async function invoiceToolSave(){
  const isSale=invoiceToolMode==='editSale',obj=invoiceToolCurrent,rows=isSale?obj.items:obj.rows;
  const qtyValues=[],valueValues=[];
  for(let i=0;i<rows.length;i++){
