@@ -18,6 +18,7 @@
     "asar": true,
     "files": [
       "index.html",
+      "main.cjs",
       "app.js",
       "styles.css",
       "icon.svg",
