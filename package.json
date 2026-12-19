@@ -1,0 +1,53 @@
+{
+  "name": "tajer-pro-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tajer PRO offline desktop inventory and accounting application",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64"
+  },
+  "devDependencies": {
+    "electron": "22.3.27",
+    "electron-builder": "24.13.3"
+  },
+  "build": {
+    "appId": "com.tajerpro.desktop",
+    "productName": "Tajer PRO",
+    "asar": true,
+    "files": [
+      "index.html",
+      "app.js",
+      "styles.css",
+      "icon.svg",
+      "manifest.json",
+      "sw.js",
+      "!supabase-config.js",
+      "!supabase/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Tajer PRO",
+      "deleteAppDataOnUninstall": false
+    },
+    "artifactName": "Tajer-PRO-Setup-${version}-${arch}.${ext}"
+  }
+}
