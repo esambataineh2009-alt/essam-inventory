@@ -2,11 +2,11 @@
   "name": "tajer-pro-desktop",
   "version": "1.0.0",
   "private": true,
-  "description": "Tajer PRO offline desktop inventory and accounting application",
+  "description": "Tajer PRO USB portable offline inventory and accounting application",
   "main": "main.cjs",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --win nsis --x64"
+    "dist": "electron-builder --win portable --x64"
   },
   "devDependencies": {
     "electron": "22.3.27",
@@ -32,22 +32,13 @@
     "win": {
       "target": [
         {
-          "target": "nsis",
+          "target": "portable",
           "arch": [
             "x64"
           ]
         }
       ]
     },
-    "nsis": {
-      "oneClick": false,
-      "perMachine": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "Tajer PRO",
-      "deleteAppDataOnUninstall": false
-    },
-    "artifactName": "Tajer-PRO-Setup-${version}-${arch}.${ext}"
+    "artifactName": "Tajer-PRO-Portable-${version}-${arch}.${ext}"
   }
 }
