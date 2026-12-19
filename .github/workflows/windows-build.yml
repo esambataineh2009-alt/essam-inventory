@@ -20,6 +20,8 @@ jobs:
           node-version: 18
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Validate JavaScript
+        run: node --check app.js && node --check main.cjs
       - name: Build Windows installer
         run: npm run dist
       - name: Upload installer
