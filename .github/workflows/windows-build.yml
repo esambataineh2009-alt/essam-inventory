@@ -1,0 +1,32 @@
+name: Build Tajer PRO for Windows
+
+on:
+  push:
+    branches: [desktop-offline]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: npm
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build Windows installer
+        run: npm run dist
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tajer-PRO-Windows-Installer
+          path: dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
